@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+
+    <meta charset="utf-8">
+    <title>햄스터 핸들링</title>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Gamja+Flower&display=swap');
+      body {
+        margin: 0;
+        font-family: "Gamja Flower", sans-serif;
+        font-style: normal;
+        overflow-x: hidden;
+        background-color: rgb(252, 243, 225);
+        color:rgb(38, 59, 26);
+        transition: background-color 0.3s ease;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      .title {
+        position: relative;
+        height: 100vh;
+      }
+      .end {
+        position: relative;
+        height: 100vh;
+      }
+
+      .title-img {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .home_img, .end_img {
+        position: relative;
+        width: 100%;
+        height: 100%;
+      }
+      @keyframes rotate-swing {
+        0% { transform: rotate(-2deg); }
+        50% { transform: rotate(4deg); }
+        100% { transform: rotate(-2deg); }
+      }
+      .home_img img, .end_img img {
+        animation: rotate-swing 0.5s infinite ease-in-out;
+        transform-origin: center;
+        opacity: 0.7;
+      }
+
+      .menu {
+        position: fixed;
+        top: 2vh;
+        right: 3vw;
+        display: flex;
+        gap: 3vw;
+        font-size: 1.4vw;
+        z-index: 100;
+      }
+      .menu01.active, .menu02.active, .menu03.active, .menu04.active {
+      position: relative;
+      z-index: 1;
+      font-size: 1.4vw;
+      font-weight: bold;
+      }
+      .menu01.active::before,.menu02.active::before,
+      .menu03.active::before,.menu04.active::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 5vw;
+        height: 5vh;
+        background-image: url('menu_bg2.png');
+        background-size: contain;
+        background-repeat: no-repeat;
+        background-position: center;
+      }
+      .submenu {
+        display: none;
+        position: absolute;
+        z-index: 101;
+        flex-direction: column;
+        padding-top: 3px;
+      }
+      .menu-dropdown:hover .submenu {
+        display: flex;
+      }
+      .submenu a {
+        text-align: left;
+      }
+      .submenu a:hover {
+        font-weight: bold;
+      }
+
+      a {
+        text-decoration: none; 
+        color: inherit;        
+      }
+      
+      .images {
+        display: flex;
+        justify-content: center;
+        gap: 4.2vw;
+      }
+
+      .hamster {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 20vw;
+        position: relative;
+      }
+      .hamster img {
+        border-radius: 10px;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                    filter 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        width: 20vw;
+        transform-origin: center center;
+        will-change: transform, filter;
+      }
+      .hamster img:hover {
+        transform: scale(1.08) translateY(-5px);
+        filter: drop-shadow(0 8px 16px rgba(38, 59, 26, 0.3));
+      }
+      .hamster img.clicked:hover {
+        transform: none;
+        filter: none;
+      }
+
+      .desc-box {
+        display: none;
+        text-align: left;
+        background-image: url("Desc_Box.png");
+        background-position: center;
+        background-repeat: no-repeat;
+        background-size: 100% 100%;
+        width: 27vw;
+        height: 22vw;
+        box-sizing: border-box;
+        font-size: 1.6vw;
+        padding: 5.5vw 1vw 0 5vw;
+      }
+      .stress_img, .handling-img, .cs-img, .quiz-img{
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+      .stress-text, .handling-text,.cs-text{
+        position: absolute;
+        font-size: 1.6vw;
+        width: 30vw;
+      }
+      .stress_img img,.handling-img img,.cs-img img{
+        position: absolute;
+      }
+      .quiz-img {
+       position: relative;
+       height: 60vh;
+       display: flex;
+       justify-content: center;
+       align-items: center;
+     }
+     .quiz-img .button {
+       position: absolute;
+       bottom: 3vh;
+     }
+    .button {
+      font-family: "Gamja Flower", sans-serif;
+      background-color: rgb(252, 243, 225);
+      color: rgb(38, 59, 26);
+      font-size: 3vw;
+      border-radius: 1.5vw;
+      padding: 0.3vw 0.6vw;
+      cursor: pointer;
+      border: none;
+      margin-top: 2vh;
+     }
+     .button:hover {
+      background-color: rgba(38, 59, 26, 0.1);
+      font-weight: bold;
+     }
+
+    #quiz-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100vw;
+     }
+
+    .quiz-slide {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 8vh;
+      width: 80vw;
+    }
+    .quiz-slide.active {
+      display: flex;
+    }
+    .question {
+      font-size: 2vw;
+      margin-bottom: 5vw;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vw;
+      
+    }
+    .choices button {
+      font-family: "Gamja Flower", sans-serif;
+      padding: 1vw 2vw;
+      font-size: 1.6vw;
+      text-align: left;
+      border-radius: 1.5vw;
+      background-color: rgba(255, 118, 94, 0.5);
+      color: rgb(38, 59, 26);
+      border: none;
+      cursor: pointer;
+    }
+    .choices button:hover {
+      background-color: rgba(38, 59, 26, 0.1);
+    }
+    .explanation-wrapper {
+      height: 8vw;      
+      position: relative;
+      margin-top: 3vw; 
+      width: 40vw;
+    }
+    .explanation {
+      font-size: 1.3vw;
+      text-align: left;
+      position: absolute;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .explanation.visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 25vw;
+      height: 25vw;
+      background-size: contain;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    
+    .section01 {
+      height: 100vh; 
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .section01-1{
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+    .section02,.section02-1{
+      height: 100vh; 
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .section03,.section04 {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4vh;
+    }
+
+    .video-container {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2vw;
+      width: 90vw;
+      margin: 10vh;
+    }
+    .video-embed {
+      cursor: pointer;
+      opacity: 0.8;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), 
+                  opacity 0.4s ease-in-out;
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    .video-embed iframe {
+      width: 100%;
+      height: 22vh;
+      border-radius: 1.5vw;
+      box-shadow: 0 0 10px rgba(38, 59, 26, 0.1);
+      pointer-events: none; 
+      transition: box-shadow 0.4s ease-in-out;
+    }
+    .video-embed:hover{
+      transform: scale(1.08) translateY(-3px);
+      opacity: 1;
+    }
+    .video-embed:hover iframe {
+      box-shadow: 0 8px 20px rgba(38, 59, 26, 0.2);
+    }
+    .fullscreenOverlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .fullscreenOverlay iframe {
+      width: 80vw;
+      height: 45vw;
+      border-radius: 1.5vw;
+    }
+    
+    .scroll-img {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                  opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      transform-origin: center center;
+      will-change: transform, opacity;
+    }
+    </style>
+  </head>
+  <body>
+
+    <div id="home" class="title">
+      <div class="title-img"><img src="Text.png" style="width:42vw;"></div>
+      <div class="home_img">
+        <div class="챗바퀴" style="position: absolute; top: 35%; left: 3%;">
+          <img src="Hw.png" style="width:8vw;">
+        </div>
+        <div class="챗바퀴2" style="position: absolute; bottom: 15%; right: 10%;">
+          <img src="Hw2.png" style="width:6vw;">
+        </div>
+        <div class="탈" style="position: absolute; top: 45%; right: 6%;">
+          <img src="Htalmo.png" style="width:7vw;">
+        </div>
+        <div class="탈2" style="position: absolute; top: 14%; left: 10%;">
+          <img src="Htalmo.png" style="width:6vw;">
+        </div>
+        <div class="소리" style="position: absolute; bottom: 10%; left: 60%;">
+          <img src="Hsori2.png" style="width:7vw;">
+        </div>
+        <div class="소리2" style="position: absolute; top: 8%; left: 35%;">
+          <img src="Hsori.png" style="width:7vw;">
+        </div>
+        <div class="달리기" style="position: absolute; top: 15%; left: 55%;">
+          <img src="Hr.png" style="width:9vw;">
+        </div>
+        <div class="달리기2" style="position: absolute; top: 65%; left: 8%;">
+          <img src="Hr2.png" style="width:10vw;">
+        </div>
+        <div class="얼굴" style="position: absolute; bottom: 6%; left: 30%;">
+          <img src="Hc2.png" style="width:8vw;">
+        </div>
+        <div class="얼굴2" style="position: absolute; top: 13%; right: 10%;">
+          <img src="Hc.png" style="width:6vw;">
+        </div>
+      </div>
+    </div>
+
+
+    <div class="menu">
+      <a href="#home" class="hehe"><img src="seed.png" style="width:0.9vw; position:absolute; top:-0.3vh; right:26vw;"></a>
+      <div class="menu-dropdown">
+        <div class="menu01">햄스터 이해</div>
+        <div class="submenu">
+          <a href="#section01">종별성격</a>
+          <a href="#section01-1">스트레스신호</a>
+        </div>
+      </div>
+    
+      <div class="menu-dropdown">
+        <div class="menu02">핸들링</div>
+        <div class="submenu">
+          <a href="#section02">중요성</a>
+          <a href="#section02-1">교감신호</a>
+        </div>
+      </div>
+      <a href="#section03" class="menu03">퀴즈</a>
+      <a href="#section04" class="menu04">영상</a>
+    </div>
+
+    <div id="section01" class="section01">
+      <div class="section-title"><img src="s.png" style="width:20vw;"></div>
+      <div class="images">
+        <div class="hamster">
+          <img src="golden.png">
+          <div class="desc-box">
+            <b>골든햄스터</b>는<br>
+            비교적 온순한 성격으로,<br>사람을 잘 따르는 편입니다.<br>
+            햄스터를 처음 키우는 사람에게<br>적합합니다.
+          </div>
+        </div>
+        
+        <div class="hamster">
+          <img src="robo.png">
+          <div class="desc-box">
+            <b>로보로브스키</b>는<br>매우 활발한 성격으로, 빠르게
+            <br>돌아다니는 것을 좋아합니다.<br>만지기 어렵기 때문에 관상용<br>반려동물로 적합합니다.
+          </div>
+        </div>
+        
+        <div class="hamster">
+          <img src="white.png">
+          <div class="desc-box">
+            <b>윈터 화이트</b>는<br>온순하고 활발한 성격이지만,<br>
+            사회성이 부족한 편이어서<br>단독으로 사육하는 것이 좋습<br>니다.
+          </div>
+        </div>
+        
+        <div class="hamster">
+          <img src="ch.png">
+          <div class="desc-box">
+            <b>차이니즈 햄스터</b>는<br>
+            몸이 길쭉하고 꼬리가 긴 외형<br>으로,
+            공격성이 거의 없으며<br>조용하고 차분한 성격입니다.<br>
+            정적인 교감을 선호하는 사람과<br>잘 맞습니다.
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    
+    <div id="section01-1" class="section01-1">
+      <div class="스트레스">
+        <img src="stress.png" style="width: 30vw;">
+      </div>
+    
+      <div class="stress_img">
+        <div class="stress-text" style="bottom: 23vh; left: 27vw;">
+          반복적으로 땅을 파거나<br>케이지의 철창을 갉는 등<br>불안 행동을 보입니다.
+        </div>
+    
+        <div class="stress-text" style="bottom: 12vh; left: 53vw;">
+          털을 과도하게 핥거나 뜯어내어<br>탈모가 생길 수 있습니다.
+        </div>
+    
+        <div class="stress-text" style="top: 10vh; left: 55vw;">
+          평소 조용하던 햄스터가 갑자기 짹짹거리거나<br>날카로운 소리를 내기도 합니다. <br><br>이빨을 드러내며 위협하거나 손을 물려고 하는 등<br>공격성이 증가합니다.
+        </div>
+        <img src="cage.png" style="bottom: 0vh; left: 0vw; width: 59vw;">
+        <img src="tg.png" style="bottom: -5vh; right: -3vw; width: 36vw;">
+        <img src="sori..png" style="top: 5vh; left: 35vw; width: 20vw;">
+      </div>
+    </div>
+
+    <div id="section02" class="section02">
+      <div class="handling"><img src="imp.png" style="width: 32vw; margin-top: 40px;"></div>
+      <div class="handling-img">
+        <div class="handling-text" style="top: 8vh; right:28vw;">
+          <b>스트레스 감소 및 정서적 안정</b><br>
+          정기적이고 부드러운 핸들링은 스트레스 호르몬 수치를 낮춰줍니다.
+          스트레스가 낮아진 햄스터는 과도한 그루밍, 케이지 갉기, 공격성 등의 부작용 행동을 줄이며,더욱 건강하고 활발한 모습을 보입니다.
+        </div>
+        <div class="handling-text" style="bottom: 5vh; left: 7vw;">
+          <b>신뢰 형성과 사회화</b><br>
+          햄스터는 본래 단독 생활을 하는 동물입니다.<br>때문에 사람의 손길에 익숙하지 않으면 쉽게 놀라고 공격성을 보입니다. 적절한 핸들링은 햄스터가 사람을 ‘안전한 존재’로 인식하도록 돕고, 이로 인해 물림 사고를 줄일 수 있습니다.
+        </div>
+        <div class="handling-text" style="bottom: 5vh; right:7vw;">
+          <b>건강 체크</b><br>
+          햄스터의 털 상태, 다리·이빨·피부 이상을<br>조기에 발견해 빠른 대처가 가능합니다.
+        </div>
+        <div class="handling-text" style="bottom: 17vh; right: 7vw;">
+          <b>햄스터 부상 방지</b><br>
+          부적절한 높이에서의 핸들링은 낙상으로 인한 골절 및 타박상으로 이어지며,이는 작은 햄스터의 생명에<br>위협이 될 수 있습니다.
+        </div>
+        <img src="C..png" style="width: 32vw; bottom: 16vh; right: 7vw;">
+        <img src="running.png" style="width: 33vw; top: 0vh; left: 4vw;">
+      </div>
+    </div>
+
+    <div id="section02-1" class="section02-1">
+      <div class="cs"><img src="cs.png" style="width:21vw; margin-top:40px;"></div>
+      <div class="cs-img">
+        <div class="cs-text" style="top: 9vh; left: 5vw;">
+          햄스터가 스스로 손 위로 올라온다면 사람을 안전한 존재로 인식했다는 것입니다.
+          손 위에서 편안하게<br>그루밍을 하거나 잠이 드는 모습은 안정을 느낀다는 증거입니다.
+        </div>
+        <div class="cs-text" style="top: 25vh; left: 30vw;">
+          또한 손 냄새를 자주 맡는 것은<br>사람을 확인하고 기억하려는 행동으로,<br>신뢰가 형성되고 있음을 의미합니다.  
+        </div>
+        <div class="cs-text" style="bottom: 8vh; left: 20vw;">
+          햄스터는 원래 낯선 환경에서 숨는 경향이 있습니다. 햄스터가 집 밖으로 자주 나와 활동한다면 사람에 대한 신뢰가 높은 상태라고 볼 수 있습니다.
+        </div>
+        <img src="sleeping.png" style="width: 32vw; top: 10vh; left: 0vw;">
+        <img src="house.png" style="width: 48vw; bottom: 5vh; right: 0vw;">
+      </div>
+    </div>
+
+    <div id="section03" class="section03">
+        <img src="quiz.png" style="width: 10vw; margin-bottom: 2vh;">
+    
+        <div class="quiz-img">
+          <img src="start.png" style="width: 50vw;">
+          <button class="button">시작하기</button>
+        </div>
+    
+        <div id="quiz-container">
+        <div class="quiz-slide" id="slide-1">
+            <div class="question">
+              1. 햄스터와 첫 교감을 시도할 때 가장 적절한 방법은?
+            </div>
+            <div class="choices">
+              <button data-answer="wrong">A. 케이지 문을 열고 바로 손을 넣어 살짝 만져본다.</button>
+              <button data-answer="right">B. 손바닥에 간식을 올려 케이지 안에 넣고, 햄스터가 스스로 다가오게 기다린다.</button>
+              <button data-answer="wrong">C. 케이지를 흔들어 햄스터의 시선을 끈다.</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: B<br>
+              손바닥에 간식을 올려 두면 손을 안전하고 좋은 존재로 학습시킬 수 있습니다. 갑작스러운 접촉이나 케이지 흔들기는 스트레스를 줄 수 있습니다.
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+  
+          <div class="quiz-slide" id="slide-2">
+            <div class="question">
+              2. 햄스터가 손 위에서 갑자기 웅크리는 것의 의미는?
+            </div>
+            <div class="choices">
+              <button data-answer="wrong">A. 졸음이 와서 잠시 쉬고 싶다.</button>
+              <button data-answer="right">B. 불안·위협을 느낀 상태이다.</button>
+              <button data-answer="wrong">C. 배가 고파 먹이를 찾으려고 한다.</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: B<br>
+              몸을 웅크리고 고정하는 것은 위협을 느낄 때 보이는 방어 자세입니다. 이때 억지로 움직이면 공격으로 이어질 수 있습니다.
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+    
+          <div class="quiz-slide" id="slide-3">
+            <div class="question">
+              3. 햄스터와의 효과적인 스킨십 위치로 가장 적절한 것은?
+            </div>
+            <div class="choices">
+              <button data-answer="right">A. 햄스터의 등</button>
+              <button data-answer="wrong">B. 햄스터의 배 아래</button>
+              <button data-answer="wrong">C. 햄스터의 발</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: A<br>
+              햄스터는 척추를 따라 등 부분을 가볍게 쓰다듬는 것을 편안해 합니다. 배나 발 부위는 민감하여 스트레스를 줄 수 있습니다.
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+    
+          <div class="quiz-slide" id="slide-4">
+            <div class="question">
+              4. 햄스터와 교감하기 가장 적합한 시간대는?
+            </div>
+            <div class="choices">
+              <button data-answer="wrong">A. 오전 10시경</button>
+              <button data-answer="wrong">B. 오후 3~5시</button>
+              <button data-answer="right">C. 밤 9시 이후</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: C<br>
+              햄스터는 야행성 동물로, 저녁~밤 시간대에 가장 활발히 활동합니다. 낮 시간의 핸들링은 햄스터의 수면을 방해할 수 있습니다.
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+    
+          <div class="quiz-slide" id="slide-5">
+            <div class="question">
+              5. 햄스터를 손으로 들어올릴 때 올바른 방식은?
+            </div>
+            <div class="choices">
+              <button data-answer="wrong">A. 한 손으로 몸 전체를 감싸 쥐듯 들어올린다.</button>
+              <button data-answer="right">B. 두 손으로 그릇 모양을 만들어 배와 등을 받친다.</button>
+              <button data-answer="wrong">C. 집게나 도구를 사용해 집어 올린다.</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: B<br>
+              두 손으로 받쳐 들면 햄스터가 안정감을 느끼며 부상 위험도 줄어듭니다. 한 손은 불안정하며, 도구 사용은 과도한 스트레스를 줍니다.
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+       
+          <div class="quiz-slide" id="slide-6">
+            <div class="question">
+              6. 햄스터를 손으로 다가오게 하는 데 필요한 먹이로 가장 적절한 것은?
+            </div>
+            <div class="choices">
+              <button data-answer="right">A. 해바라기씨</button>
+              <button data-answer="wrong">B. 채소</button>
+              <button data-answer="wrong">C. 초콜릿</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: A<br>
+              해바라기씨는 햄스터가 가장 선호하는 간식 중 하나로 관심을 끌기 적절합니다. 단, 지방을 과하게 섭취하지 않도록 양을 조절해야 합니다.(초콜릿은 햄스터 심장에 부담을 주기 때문에 주면 안 됩니다!)
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+
+          <div class="quiz-slide" id="slide-7">
+            <div class="question">
+              7. 햄스터의 스트레스를 줄이기 위해 사육 환경에서 가장 신경 써야 할 요소는?
+            </div>
+            <div class="choices">
+              <button data-answer="wrong">A. 케이지 안 장난감을 자주 바꿔주는 것</button>
+              <button data-answer="wrong">B. 밝은 조명을 오래 유지하는 것</button>
+              <button data-answer="right">C. 햄스터가 숨을 수 있는 은신처를 제공하는 것</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: C<br>
+              햄스터는 불안할 때 숨을 수 있는 공간이 필요하므로 은신처는 햄스터의 안정에 필수적인 요소입니다. 잦은 변화나 강한 조명은 오히려 혼란을 줄 수 있습니다.
+            </div>
+            </div>
+          <button class="next-button button" style="display: none;">다음</button>
+          </div>
+
+          <div class="quiz-slide" id="slide-8">
+            <div class="question">
+              8. 햄스터가 밤에 쳇바퀴를 오래 돌리는 이유로 적절한 것은?
+            </div>
+            <div class="choices">
+              <button data-answer="right">A. 넘치는 에너지를 발산하기 위함이다.</button>
+              <button data-answer="wrong">B. 천적에 대한 경계와 불안을 표출하는 습성 때문이다.</button>
+              <button data-answer="wrong">C. 숙면을 취하지 못해 산만해졌기 때문이다.</button>
+            </div>
+            <div class="explanation-wrapper">
+            <div class="explanation">
+              정답: A<br>
+              햄스터는 야행성 동물로, 밤에 활발하게 움직이는 것이 정상입니다. 쳇바퀴 돌리기는 에너지 소비와 스트레스 해소를 돕습니다.
+            </div>
+            </div>
+            <button class="next-button button" style="display: none;">다음</button>
+          </div>
+
+        <div class="quiz-slide" id="slide-9">
+          <div class="question">
+            9. 햄스터가 사람의 손을 무는 원인으로 가장 적절한 것은?
+          </div>
+          <div class="choices">
+            <button data-answer="wrong">A. 놀아달라고 표현하는 것이다.</button>
+            <button data-answer="right">B. 손에서 익숙하지 않은 냄새가 나거나 갑작스러운 움직임 때문이다.</button>
+            <button data-answer="wrong">C. 이빨이 간지럽기 때문이다.</button>
+          </div>
+          <div class="explanation-wrapper">
+          <div class="explanation">
+            정답: B<br>
+            햄스터는 후각에 민감하며 익숙하지 않은 냄새나 급작스러운 접촉에 놀라 물 수 있습니다. 간혹 이빨이 간지러울 때 손을 물 때도 있지만, 일반적으로는 두려움이나 낯섦에 대한 방어 반응으로 해석할 수 있습니다.
+          </div>
+          </div>
+          <button class="next-button button" style="display: none;">다음</button>
+        </div>
+
+        <div class="quiz-slide" id="slide-10">
+          <div class="question">
+            10. 햄스터를 새로운 환경에 적응시키기 위한 적절한 방법은?
+          </div>
+          <div class="choices">
+            <button data-answer="wrong">A. 안정감을 느낄 수 있도록 자주 쓰다듬는다.</button>
+            <button data-answer="wrong">B. 케이지를 자주 옮겨주면서 다양한 장소에 익숙해지도록 한다.</button>
+            <button data-answer="right">C. 케이지 주변을 조용히 유지하고 며칠 간 지켜본다.</button>
+          </div>
+          <div class="explanation-wrapper">
+          <div class="explanation">
+            정답: C<br>
+            새로운 환경에서는 스트레스 완화를 위해 조용한 분위기를 만들어줘야 합니다. 햄스터가 완전히 적응할 때까지 핸들링을 시도하기보다는 눈으로만 관찰하는 것이 좋습니다.
+          </div>
+        </div>
+        </div>
+
+        <div class="quiz-slide" id="slide-11">
+          <img src="finished_.png" style="width: 35vw; margin-top: -6vh;">
+          <button id="restart-button" class="button">돌아가기</button>
+        </div>
+      </div>
+    </div>
+    <button id="next-button" class="button" style="display: none;">다음</button>
+    
+      <div id="overlay" class="overlay"></div>
+      
+      <div id="section04" class="section04">
+      <img src="videotext.png" style="width: 25vw; margin-bottom: 3vh;">
+      <div class="video-container">
+        <div class="video-embed" data-id="FgtW70tfcTM"></div>
+        <div class="video-embed" data-id="1Z4dNxs-9tU"></div>
+        <div class="video-embed" data-id="7q2dNCS09d8"></div>
+        <div class="video-embed" data-id="NNspV33U7NU"></div>
+        <div class="video-embed" data-id="2-E7NU-VOTY"></div>
+        <div class="video-embed" data-id="2uX_YskJpcM"></div>
+        <div class="video-embed" data-id="xjIevl-3i58"></div>
+        <div class="video-embed" data-id="vEEU254ccF0"></div>
+    </div>
+    <div id="fullscreenOverlay" class="fullscreenOverlay"></div>
+      
+
+    <div class="end">
+      <div class="title-img"><img src="Text.png" style="width:16vw;"></div>
+      <div class="end_img">
+        <div class="endimg" style="position: absolute; top:12vh; left:-42vw;">
+          <img src="E1.png" style="width:8vw;">
+        </div>
+        <div class="endimg" style="position: absolute; top:12vh; left:-10vw;">
+          <img src="E2.png" style="width:6vw;">
+        </div>
+        <div class="endimg" style="position: absolute; top:17vh; left:10vw">
+          <img src="Hw2.png" style="width:6vw;">
+        </div>
+        <div class="endimg" style="position: absolute; top:20vh; right:-40vw;">
+          <img src="Htalmo.png" style="width:5vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:33vh; left:-48vw;">
+          <img src="E3.png" style="width:9vw;">
+        </div>
+        <div class="endimg" style="position: absolute; top:37vh; left:-30vw;">
+          <img src="Hc2.png" style="width:6vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:8vh; left:-35vw;">
+          <img src="Hsori.png" style="width:6vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:23vh; left:-23vw;">
+          <img src="E4.png" style="width:8vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:10vh; left:-1vw;">
+          <img src="E5.png" style="width:5vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:14vh; left:20vw;">
+          <img src="E7.png" style="width:6vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:10vh; left:38vw;">
+          <img src="E6.png" style="width:8vw;">
+        </div>
+        <div class="endimg" style="position: absolute; bottom:35vh; left:25vw;">
+          <img src="E8.png" style="width:7vw;">
+        </div>
+      </div>
+    </div>
+
+    <script>
+    const hamsters = document.querySelectorAll(".hamster");
+
+    hamsters.forEach((hamster) => {
+    const img = hamster.querySelector("img");
+    const desc = hamster.querySelector(".desc-box");
+
+    img.addEventListener("click", () => {
+        if (desc.style.display !== "block") {
+        desc.style.display = "block";
+        img.classList.add("clicked");
+        }
+    });
+    });
+  
+  const slides = document.querySelectorAll('.quiz-slide');
+  const overlay = document.getElementById('overlay');
+  let current = 0;
+
+  function showSlide(idx) {
+    slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  }
+  function setChoicesEnabled(slide, enabled) {
+    slide.querySelectorAll('.choices button').forEach(btn => {
+      btn.disabled = !enabled;
+    });
+  }
+
+  function handleChoice(btn) {
+  const isRight = btn.dataset.answer === 'right';
+  overlay.style.backgroundImage = `url(${isRight ? 'O.png' : 'X.png'})`;
+
+  setTimeout(() => {
+    overlay.style.opacity = 1;
+
+    setTimeout(() => {
+      overlay.style.opacity = 0;
+
+      const currentSlide = btn.closest('.quiz-slide');
+      const slideId = currentSlide.id;
+
+      if (isRight) {
+        setChoicesEnabled(currentSlide, false);
+
+        const explanation = currentSlide.querySelector('.explanation');
+        const nextBtn = currentSlide.querySelector('.next-button');
+
+        if (slideId === 'slide-10') {
+          if (explanation) {
+            setTimeout(() => {
+              explanation.classList.add('visible');
+              setTimeout(() => {
+                current++;
+                if (current < slides.length) showSlide(current);
+              }, 1000);
+            }, 1000);
+          }
+          if (nextBtn) {
+            nextBtn.style.display = 'none';
+          }
+        } else {
+          if (explanation) {
+            setTimeout(() => {
+              explanation.classList.add('visible');
+            }, 700);
+          }
+
+          if (nextBtn) {
+            nextBtn.style.display = 'inline-block';
+            nextBtn.onclick = () => {
+              current++;
+              if (current < slides.length) {
+                showSlide(current);
+              }
+            };
+          }
+        }
+      }
+    }, 900);
+  }, 200);
+}
+  function setupChoiceListeners() {
+    slides.forEach(slide => {
+      slide.querySelectorAll('.choices button').forEach(btn => {
+        btn.onclick = () => handleChoice(btn);
+      });
+    });
+  }
+  
+  const startButton = document.querySelector('.button');
+  const quizImg = document.querySelector('.quiz-img');
+  
+  startButton?.addEventListener('click', () => {
+    showSlide(0);
+    if (quizImg) quizImg.style.display = 'none';
+    setupChoiceListeners();
+  });
+
+  document.getElementById('restart-button')?.addEventListener('click', () => {
+    current = 0;
+    slides.forEach(slide => {
+      slide.classList.remove('active');
+      slide.querySelector('.explanation')?.classList.remove('visible');
+      const nextBtn = slide.querySelector('.next-button');
+      if (nextBtn) nextBtn.style.display = 'none';
+      setChoicesEnabled(slide, true);
+    });
+    const quizImg = document.querySelector('.quiz-img');
+    if (quizImg) quizImg.style.display = 'flex';
+    setupChoiceListeners();
+  });
+
+
+
+  document.querySelectorAll('.stress_img img,.handling-img img,.cs-img img').forEach(img => {
+  img.classList.add('scroll-img');
+ });
+  
+  function throttle(func, wait) {
+    let timeout;
+    return function(...args) {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func(...args), wait);
+    };
+  }
+  
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+  
+  function checkActiveImages() {
+  const images = document.querySelectorAll('.scroll-img');
+  const viewportHeight = window.innerHeight;
+  const viewportCenter = viewportHeight * 0.5;
+  const safeZone = viewportHeight * 0.3; // 중앙에서 이 범위까지는 축소 없음
+  const maxDistance = viewportHeight * 0.65; // 축소가 시작되는 구간 이후 최대 거리
+  
+  images.forEach(img => {
+    const rect = img.getBoundingClientRect();
+    const imgCenter = rect.top + rect.height / 2;
+    const distanceFromCenter = imgCenter - viewportCenter;
+    const absDistance = Math.abs(distanceFromCenter);
+
+    let scale = 1;
+    let opacity = 1;
+    let translateY = 0;
+
+    if (absDistance > safeZone) {
+      const excessDistance = Math.min(absDistance - safeZone, maxDistance);
+      const ratio = excessDistance / maxDistance;
+      const easedRatio = easeOutCubic(ratio);
+
+      scale = 1 - easedRatio * 0.3;    
+      opacity = 1 - easedRatio * 0.3;     
+      translateY = Math.sign(distanceFromCenter) * easedRatio * 15;
+    }
+
+    img.style.transform = `scale(${scale}) translateY(${translateY}px)`;
+    img.style.opacity = opacity;
+  });
+  }
+  
+  const throttledCheckActiveImages = throttle(checkActiveImages, 16);
+  window.addEventListener('scroll', throttledCheckActiveImages, { passive: true });
+  window.addEventListener('load', checkActiveImages);
+
+
+  window.addEventListener('scroll', function () {
+    const section01_1 = document.querySelector('#section01-1');
+    const section02 = document.querySelector('#section02');
+    const windowHeight = window.innerHeight;
+
+    const rect1 = section01_1.getBoundingClientRect();
+    const rect2 = section02.getBoundingClientRect();
+
+    const ratio1 = Math.min(Math.max((windowHeight - rect1.top) / windowHeight, 0), 1);
+    const ratio2 = Math.min(Math.max((windowHeight - rect2.top) / windowHeight, 0), 1);
+
+    let blendRatio = ratio1 - ratio2;
+    blendRatio = Math.max(0, Math.min(blendRatio, 1));
+
+   function blendColor(color1, color2, ratio) {
+      const r = Math.round(color1[0] * (1 - ratio) + color2[0] * ratio);
+      const g = Math.round(color1[1] * (1 - ratio) + color2[1] * ratio);
+      const b = Math.round(color1[2] * (1 - ratio) + color2[2] * ratio);
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    const colorStart = [252, 243, 225];
+    const colorMiddle = [255, 118, 94]; 
+    const blendedColor = blendColor(colorStart, colorMiddle, blendRatio);
+    document.body.style.backgroundColor = blendedColor;
+  });
+
+
+const menus = [
+  { menu: document.querySelector('.menu01'), sections: ['section01', 'section01-1'] },
+  { menu: document.querySelector('.menu02'), sections: ['section02', 'section02-1'] },
+  { menu: document.querySelector('.menu03'), sections: ['section03'] },
+  { menu: document.querySelector('.menu04'), sections: ['section04'] }
+];
+
+function checkMenuHighlight() {
+  const vh = window.innerHeight;
+  const inView = (elem) => {
+    if (!elem) return false;
+    const rect = elem.getBoundingClientRect();
+    return rect.top < vh / 2 && rect.bottom > vh / 2;
+  };
+
+  menus.forEach(({ menu, sections }) => {
+    const isActive = sections.some(id => inView(document.getElementById(id)));
+    menu?.classList.toggle('active', isActive);
+  });
+}
+window.addEventListener('scroll', checkMenuHighlight);
+window.addEventListener('load', checkMenuHighlight);
+
+const videoOverlay = document.getElementById("fullscreenOverlay");
+
+document.querySelectorAll(".video-embed").forEach((container) => {
+  const videoId = container.dataset.id;
+  if (!videoId) return;
+  
+  const smallIframe = document.createElement("iframe");
+  smallIframe.src = `https://www.youtube.com/embed/${videoId}?rel=0&mute=1&controls=1`;
+  smallIframe.frameBorder = "0";
+  smallIframe.allowFullscreen = true;
+  container.appendChild(smallIframe);
+
+  container.addEventListener("click", () => {
+    if (!videoOverlay) return;
+    const largeIframe = document.createElement("iframe");
+    largeIframe.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+    largeIframe.frameBorder = "0";
+    largeIframe.allowFullscreen = true;
+    largeIframe.allow = "autoplay";
+
+    videoOverlay.innerHTML = "";
+    videoOverlay.appendChild(largeIframe);
+    videoOverlay.style.display = "flex";
+  });
+});
+
+videoOverlay?.addEventListener("click", () => {
+  videoOverlay.innerHTML = "";
+  videoOverlay.style.display = "none";
+});
+
+  </script>
+  </body>
+</html>
